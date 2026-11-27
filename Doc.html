@@ -5034,7 +5034,7 @@
             document.getElementById('keepCloseBtn').addEventListener('click',closeKeepEditor);
             document.getElementById('keepDoneBtn').addEventListener('click',async()=>{await saveKeepEditor();closeKeepEditor();showToast('Keep note saved');});
             document.getElementById('keepDeleteBtn').addEventListener('click',async()=>{const item=items.find(x=>x.id===activeKeepItemId);if(!item)return;if(!confirm('Move this note to Trash?'))return;item.trashed=true;await persistCurrentUserItems();closeKeepEditor();renderDrive();});
-            document.getElementById('openStorageDetailsBtn').addEventListener('click',()=>{renderStorageDetails();const m=document.getElementById('storageDetailsModal');m.classList.remove('hidden');m.classList.add('flex');});
+            document.getElementById('openStorageDetailsBtn').addEventListener('click',()=>{window.open('https://adrianchiho-a11y.github.io/saver/?view=storage','_blank','noopener,noreferrer');});
             document.getElementById('closeStorageDetailsBtn').addEventListener('click',()=>{const m=document.getElementById('storageDetailsModal');m.classList.add('hidden');m.classList.remove('flex');});
 
 
