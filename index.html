@@ -103,10 +103,10 @@ footer{color:#8290a4}
 <footer>© 2026 Saver · Secure sign-in powered by Firebase</footer>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBLN7sAQbU1UBkNTT45NIvWBM_4dsRF4ek",authDomain:"doc-saver-515422.firebaseapp.com",databaseURL:"https://doc-saver-515422-default-rtdb.firebaseio.com",projectId:"doc-saver-515422",storageBucket:"doc-saver-515422.firebasestorage.app",messagingSenderId:"53833633974",appId:"1:53833633974:web:e2d92fbbb819c71947d617",measurementId:"G-KRJ6GN67YP"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),google=new GoogleAuthProvider();google.setCustomParameters({prompt:"select_account"});
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),google=new GoogleAuthProvider();try{await setPersistence(auth,browserLocalPersistence);}catch(e){console.warn("Could not set persistent Saver sign-in:",e);}google.setCustomParameters({prompt:"select_account"});
 const $=id=>document.getElementById(id),LIMIT=8*1024*1024;
 function fmt(n){return !n?"0 B":n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
