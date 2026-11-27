@@ -25,6 +25,25 @@ button{width:100%;border:0;border-radius:12px;padding:14px 16px;font-size:14px;f
 .note{color:#75869e;font-size:11px;line-height:1.6;margin-top:22px}.note a{color:#a9c1ff}
 footer{text-align:center;color:#71819a;font-size:11px;padding:20px}
 @media(max-width:800px){main{grid-template-columns:1fr;margin-top:45px;gap:34px}.intro{text-align:center}.lead{margin-inline:auto}.features{justify-content:center}h1{letter-spacing:-2.5px}.card{max-width:480px;width:100%;margin:auto}}
+
+/* Saver Search */
+.browser{width:min(900px,calc(100% - 40px));margin:48px auto 30px;text-align:center}
+.browser h1{font-size:clamp(38px,6vw,58px);letter-spacing:-2.5px;margin:0 0 12px}
+.browser p{color:#aab9ce;margin:0 0 24px}
+.searchbox{display:flex;gap:10px;padding:8px;background:#121d30;border:1px solid #405474;border-radius:18px;box-shadow:0 16px 50px #0005}
+.searchbox input{border:0;background:transparent;box-shadow:none!important;font-size:16px;padding:12px 14px;min-width:0}
+.searchbox button{width:auto;min-width:112px;margin:0;background:linear-gradient(100deg,#668dff,#665ee6);color:#fff;border-radius:12px}
+.searchhint{font-size:11px;color:#7789a3;margin-top:12px}
+.results{width:min(820px,calc(100% - 40px));margin:24px auto 60px;display:none;text-align:left}
+.results-head{display:flex;justify-content:space-between;align-items:center;color:#9aabc2;font-size:12px;margin-bottom:16px}
+.result{padding:17px 0;border-bottom:1px solid #ffffff18}
+.result a{color:#9fc1ff;font-size:18px;text-decoration:none;font-weight:700}
+.result a:hover{text-decoration:underline}
+.result .url{color:#7fd6bd;font-size:12px;margin:6px 0}
+.result p{color:#b5c2d5;font-size:13px;line-height:1.6;margin:0}
+.search-error{color:#ffb8b8;padding:20px 0}
+@media(max-width:560px){.searchbox{flex-direction:column}.searchbox button{width:100%}.browser{margin-top:36px}}
+
 </style>
 </head>
 <body>
@@ -32,6 +51,19 @@ footer{text-align:center;color:#71819a;font-size:11px;padding:20px}
  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.8A1.8 1.8 0 0 1 6.8 3h6.8L19 8.4v10.8a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 19.2z"/><path d="M13 3v6h6M8.5 13h7M8.5 16.5h7"/></svg></span>Saver</div>
  <a class="toplink" href="./Doc.html">Open Doc Saver ↗</a>
 </header>
+
+<section class="browser">
+ <div class="eyebrow"><span class="dot"></span> SAVER SEARCH</div>
+ <h1><span class="gradient">Explore the web.</span></h1>
+ <p>Search the web right here in Saver.</p>
+ <form class="searchbox" id="searchForm">
+  <input id="searchInput" type="search" placeholder="Search anything…" autocomplete="off" aria-label="Search the web" required>
+  <button type="submit" id="searchButton">Search</button>
+ </form>
+ <div class="searchhint">Search results appear here. Select a result to visit its website.</div>
+</section>
+<section class="results" id="results" aria-live="polite"></section>
+
 <main>
 <section class="intro">
  <div class="eyebrow"><span class="dot"></span> One account. Your workspace.</div>
@@ -70,6 +102,36 @@ const firebaseConfig = {
  measurementId:"G-KRJ6GN67YP"
 };
 const app=initializeApp(firebaseConfig);
+
+const searchForm=document.getElementById("searchForm");
+const searchInput=document.getElementById("searchInput");
+const searchButton=document.getElementById("searchButton");
+const resultsBox=document.getElementById("results");
+function safeText(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function flattenTopics(items,out=[]){for(const item of items||[]){if(item.Topics)flattenTopics(item.Topics,out);else if(item.FirstURL&&item.Text)out.push({url:item.FirstURL,title:item.Text.split(" - ")[0],description:item.Text});}return out;}
+searchForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const query=searchInput.value.trim();if(!query)return;
+ resultsBox.style.display="block";
+ resultsBox.innerHTML='<div class="results-head">Searching the web…</div>';
+ searchButton.disabled=true;searchButton.textContent="Searching…";
+ try{
+  const endpoint="https://api.duckduckgo.com/?q="+encodeURIComponent(query)+"&format=json&no_html=1&skip_disambig=1";
+  const response=await fetch(endpoint,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Search service returned "+response.status);
+  const data=await response.json();
+  const items=flattenTopics(data.RelatedTopics||[]);
+  if(data.AbstractURL&&data.AbstractText)items.unshift({url:data.AbstractURL,title:data.Heading||query,description:data.AbstractText});
+  if(data.Results)for(const item of data.Results){if(item.FirstURL&&item.Text)items.unshift({url:item.FirstURL,title:item.Text,description:item.Text});}
+  const unique=items.filter((item,index,array)=>array.findIndex(other=>other.url===item.url)===index).slice(0,12);
+  resultsBox.innerHTML='<div class="results-head"><span>Results for <strong>'+safeText(query)+'</strong></span><span>Powered by DuckDuckGo</span></div>'+
+   (unique.length?unique.map(item=>{let host="";try{host=new URL(item.url).hostname;}catch{}return '<article class="result"><a href="'+safeText(item.url)+'" target="_blank" rel="noopener noreferrer">'+safeText(item.title)+'</a><div class="url">'+safeText(host)+'</div><p>'+safeText(item.description)+'</p></article>';}).join(""):'<div class="search-error">No instant-answer results were found for that search. Try a different phrase.</div>');
+  resultsBox.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  resultsBox.innerHTML='<div class="search-error">Saver could not load search results right now. Please try again in a moment.</div>';
+ }finally{searchButton.disabled=false;searchButton.textContent="Search";}
+});
+
 const auth=getAuth(app);
 const google=new GoogleAuthProvider();
 google.setCustomParameters({prompt:"select_account"});
