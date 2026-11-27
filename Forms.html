@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fb"><title>Forms — Doc Saver</title><script src="https://cdn.tailwindcss.com"></script><style>
 :root{color-scheme:light}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#e5eaff,transparent 38%),#f5f7fc;color:#172338;font-family:Inter,system-ui,sans-serif}.panel{background:#fff;border:1px solid #e0e7f1;border-radius:20px;padding:22px;box-shadow:0 12px 35px #2538580b}.btn{border:0;border-radius:11px;padding:11px 15px;background:#426ee8;color:#fff;font-weight:750;cursor:pointer}.btn.secondary{background:#eef2fb;color:#30466c}.btn.danger{background:#fff0f0;color:#a33434}.field{width:100%;box-sizing:border-box;border:1px solid #d6dfed;border-radius:11px;padding:11px 12px;background:#fbfcff;color:#172338}.muted{color:#64748b}.qcard{border:1px solid #e3e9f2;border-radius:15px;padding:16px;margin-top:12px}.tab{padding:9px 13px;border-radius:10px;background:#eef2fb;color:#40516a;font-weight:700}.tab.active{background:#dfe8ff;color:#244fb5}button:disabled{opacity:.55;cursor:wait}
-</style></head><body>
+html.forms-embedded,html.forms-embedded body{height:100%;min-height:100%;overflow:auto}
+html.forms-embedded body{background:#f8fafd}
+html.forms-embedded body>header{display:none!important}
+html.forms-embedded body>main{width:100%!important;max-width:none!important;margin:0!important;padding:16px!important;box-sizing:border-box}
+html.forms-embedded #app>div:first-child{margin-bottom:14px!important}
+html.forms-embedded #app>div:first-child>button{display:none!important}
+</style><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("forms-embedded");</script></head><body>
 <header style="height:68px;background:#ffffffd9;border-bottom:1px solid #dce4f0;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1120px)/2));position:sticky;top:0"><b style="font-size:20px">☁ Doc Saver <span style="color:#426ee8">Forms</span></b><nav style="display:flex;gap:10px"><a href="./Doc.html" class="muted">Doc Saver</a><a href="./index.html" class="muted">Saver</a></nav></header>
 <main style="width:min(1120px,calc(100% - 32px));margin:32px auto 70px">
 <section id="login" class="panel" style="max-width:480px;margin:50px auto"><h1 style="font-size:26px;font-weight:850">Sign in to Forms</h1><p class="muted">Use your existing Saver account to create forms and view responses.</p><label>Email</label><input id="email" class="field" type="email"><label style="display:block;margin-top:12px">Password</label><input id="password" class="field" type="password"><button id="loginBtn" class="btn" style="width:100%;margin-top:16px">Sign in</button><button id="googleBtn" class="btn secondary" style="width:100%;margin-top:8px">Continue with Google</button><p id="loginMsg" class="muted"></p></section>
