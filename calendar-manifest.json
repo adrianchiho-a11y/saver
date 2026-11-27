@@ -1,6 +1,6 @@
 {
   "name": "Calendar Saver",
-  "short_name": "Calendar",
+  "short_name": "Calendar Saver",
   "start_url": "./Calendar.html",
   "scope": "./",
   "display": "standalone",
