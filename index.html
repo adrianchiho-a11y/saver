@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#f5f7fb">
 <title>Saver — Your workspace, everywhere</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364d;--muted:#9aabc2;--text:#f5f8ff;--blue:#638cff;--cyan:#54d6cf}
@@ -45,6 +45,39 @@ footer{text-align:center;color:#71819a;font-size:11px;padding:20px}
 @media(max-width:560px){.searchbox{flex-direction:column}.searchbox button{width:100%}.browser{margin-top:36px}}
 
 #storageDashboard .card{padding:25px}.storage-row{margin:14px 0}.storage-row-top{display:flex;justify-content:space-between;gap:10px;color:#dce6f5;font-size:13px;margin-bottom:7px}.storage-track{height:7px;border-radius:20px;background:#26364d;overflow:hidden}.storage-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#638cff,#54d6cf)}
+
+/* Saver light theme */
+:root{color-scheme:light;--bg:#f4f7fc;--panel:#ffffff;--line:#dce4f0;--muted:#64748b;--text:#172338;--blue:#426ee8;--cyan:#1aafa5}
+body{background:radial-gradient(ellipse at 15% 5%,#e3ecff 0,transparent 42%),radial-gradient(ellipse at 90% 75%,#e1f8f4 0,transparent 38%),var(--bg);color:var(--text)}
+header{background:#ffffffdc;border-bottom:1px solid #dce4f0}
+.toplink{color:#26364d;border-color:#d6dfed;background:#fff}
+.toplink:hover{background:#edf3ff;border-color:#8ca9ed}
+.eyebrow{color:#4266bd}
+.dot{background:#22b8aa;box-shadow:0 0 10px #22b8aa55}
+.gradient{background:linear-gradient(95deg,#172338 12%,#426ee8 58%,#159d98);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#52647d}
+.chip{border-color:#dce4f0;background:#ffffffb8;color:#52647d}
+.card{background:linear-gradient(155deg,#fff,#f8faff);border:1px solid #dfe6f1;box-shadow:0 22px 65px #263b5b12}
+.card:before{background:#638cff12}
+.card h2{color:#172338}
+.sub{color:#64748b}
+label{color:#40516a}
+input{background:#f8faff;border-color:#d6dfed;color:#172338}
+input:focus{border-color:#7394ed;box-shadow:0 0 0 3px #638cff20}
+#status{color:#c04444}
+#status.ok{color:#16866f}
+.note{color:#718096}
+.note a{color:#365fc4}
+.divider{color:#8a97aa}
+.divider:before,.divider:after{background:#dce4f0}
+footer{color:#8290a4}
+#storageDashboard .card{background:linear-gradient(155deg,#fff,#f9fbff)}
+#storageDashboard .sub{color:#64748b}
+#storageDashboard [style*="color:#aab9ce"],#storageDashboard [style*="color: #aab9ce"]{color:#64748b!important}
+#storageDashboard [style*="color:#9aabc2"],#storageDashboard [style*="color: #9aabc2"]{color:#64748b!important}
+#storageDashboard [style*="color:#8fa1b9"],#storageDashboard [style*="color: #8fa1b9"]{color:#718096!important}
+.storage-row-top{color:#34445c}
+.storage-track{background:#e5ebf4}
 </style>
 </head>
 <body>
