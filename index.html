@@ -97,7 +97,7 @@ footer{color:#8290a4}
 
 <main style="display:block;width:min(1100px,calc(100% - 40px));margin:54px auto 60px">
 <section class="card" id="loginCard" style="max-width:470px;margin:0 auto"><h2>Welcome to Saver</h2><p class="sub">Sign in to view your shared account storage.</p><form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required><button class="primary" id="emailButton" type="submit">Sign in to Saver</button></form><div class="divider">OR</div><button class="google" id="googleButton" type="button">Continue with Google</button><p id="status" role="status" aria-live="polite"></p><p class="note">Use your existing Doc Saver / Saver account. Your services share one account.</p></section>
-<section id="storageDashboard" style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px"><div><div class="eyebrow"><span class="dot"></span> YOUR SAVER ACCOUNT</div><h1 style="font-size:clamp(34px,5vw,52px);letter-spacing:-2px;margin:12px 0 5px">Storage overview</h1><p id="accountEmail" style="color:#aab9ce;margin:0"></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="toplink" href="./Doc.html">Open Doc Saver ↗</a><a class="toplink" href="./Account.html">Account settings</a><a class="toplink" href="./Calendar.html">Open Calendar ↗</a><button id="refreshStorage" class="dashboard-action" type="button">↻ Refresh</button><button id="signOutButton" class="dashboard-action dashboard-signout" type="button">Sign out</button></div></div>
+<section id="storageDashboard" style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px"><div><div class="eyebrow"><span class="dot"></span> YOUR SAVER ACCOUNT</div><h1 style="font-size:clamp(34px,5vw,52px);letter-spacing:-2px;margin:12px 0 5px">Storage overview</h1><p id="accountEmail" style="color:#aab9ce;margin:0"></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="toplink" href="./Doc.html">Open Doc Saver ↗</a><a class="toplink" href="./Account.html">Account settings</a><a class="toplink" href="./Calendar.html">Open Calendar Saver Saver ↗</a><button id="refreshStorage" class="dashboard-action" type="button">↻ Refresh</button><button id="signOutButton" class="dashboard-action dashboard-signout" type="button">Sign out</button></div></div>
 <div class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:18px;align-items:flex-end;flex-wrap:wrap"><div><p class="sub" style="margin-bottom:8px">TOTAL STORAGE USED</p><div style="font-size:clamp(32px,5vw,48px);font-weight:850;letter-spacing:-2px" id="totalUsed">Calculating…</div><p id="quotaText" style="color:#9aabc2;font-size:13px;margin:7px 0 0">Shared account storage</p></div><div style="text-align:right"><div id="percentUsed" style="font-size:28px;font-weight:800">—</div><p style="color:#9aabc2;font-size:12px;margin:3px 0">used</p></div></div><div style="height:12px;background:#26364d;border-radius:20px;overflow:hidden;margin-top:22px"><div id="totalBar" style="height:100%;width:0;background:linear-gradient(90deg,#638cff,#54d6cf);border-radius:20px;transition:width .4s"></div></div><div style="display:flex;justify-content:space-between;gap:10px;color:#9aabc2;font-size:12px;margin-top:10px"><span id="remainingText">Remaining: —</span><span id="quotaLimitText">Limit: 8 MB</span></div></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px"><div class="card"><h2 style="font-size:18px;margin-bottom:5px">Service breakdown</h2><p class="sub">Storage used by each Saver service</p><div id="serviceRows"><p style="color:#9aabc2;font-size:13px">Loading storage details…</p></div></div><div class="card"><h2 style="font-size:18px;margin-bottom:5px">Doc Saver details</h2><p class="sub">Your documents and workspace data</p><div id="docBreakdown"><p style="color:#9aabc2;font-size:13px">Waiting for usage data…</p></div></div></div><p id="storageStatus" style="color:#8fa1b9;font-size:12px;margin:18px 2px 0">Storage figures are estimates based on saved service data.</p></section></main>
 <footer>© 2026 Saver · Secure sign-in powered by Firebase</footer>
@@ -136,6 +136,31 @@ $("googleButton").addEventListener("click",async()=>{busy(true);try{const c=awai
 $("refreshStorage").addEventListener("click",()=>auth.currentUser&&load(auth.currentUser));
 $("signOutButton").addEventListener("click",async()=>{await signOut(auth);$("password").value="";$("storageDashboard").style.display="none";$("loginCard").style.display="block";$("status").textContent="Signed out.";});
 onAuthStateChanged(auth,u=>{if(u)show(u);else{$("storageDashboard").style.display="none";$("loginCard").style.display="block";}});
+</script>
+
+<script type="module">
+import {getApps,getApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,query,orderBy,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const app=getApps().length?getApp():null;
+if(app){
+ const auth=getAuth(app),db=getFirestore(app),seenKey="saver_inapp_reminders_v1";
+ let stop=null,items=[];
+ const seen=()=>{try{return JSON.parse(localStorage.getItem(seenKey)||"{}")}catch{return{}}};
+ const mark=id=>{const x=seen();x[id]=Date.now();try{localStorage.setItem(seenKey,JSON.stringify(x))}catch{}};
+ function showReminder(e){
+  let host=document.getElementById("saverReminderToast");
+  if(!host){host=document.createElement("div");host.id="saverReminderToast";host.style.cssText="position:fixed;right:20px;bottom:20px;z-index:99999;max-width:min(390px,calc(100vw - 32px));display:grid;gap:8px;pointer-events:none";document.body.appendChild(host);}
+  const card=document.createElement("div");card.style.cssText="pointer-events:auto;background:#fff;border:1px solid #d8e2f0;border-radius:16px;padding:15px 17px;box-shadow:0 16px 45px #1e293b26;color:#172338;font:14px/1.5 Inter,system-ui,sans-serif;animation:saverReminderIn .25s ease-out";
+  card.innerHTML='<div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#426ee8;margin-bottom:4px">Calendar Saver reminder</div><strong></strong><div style="font-size:12px;color:#64748b;margin-top:3px"></div>';
+  card.querySelector("strong").textContent=e.title||"Upcoming event";
+  card.querySelector("div:last-child").textContent=new Date(e.startAt).toLocaleString()+(e.description?" · "+e.description:"");
+  host.appendChild(card);setTimeout(()=>card.remove(),12000);
+ }
+ function check(){const now=Date.now(),s=seen();for(const e of items){if(!e.id||!e.remindAt||e.remindAt<1||e.remindAt>now||s[e.id]||e.startAt<now-3600000)continue;mark(e.id);showReminder(e);}}
+ onAuthStateChanged(auth,u=>{if(stop){stop();stop=null;}items=[];if(!u)return;const q=query(collection(db,"users",u.uid,"workspace","calendarEvents"),orderBy("startAt","asc"));stop=onSnapshot(q,s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));check();},e=>console.warn("Calendar Saver reminder sync:",e));});
+ setInterval(check,12000);
+}
 </script>
 </body>
 </html>
