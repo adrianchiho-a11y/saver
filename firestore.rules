@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    match /users/{uid}/workspace/forms/{formId} {
+      allow get: if isOwner(uid) || resource.data.isPublic == true;
+      allow list, create, update, delete: if isOwner(uid);
+      match /responses/{responseId} {
+        allow create: if signedIn()
+          && get(/databases/$(database)/documents/users/$(uid)/workspace/forms/$(formId)).data.isPublic == true
+          && request.resource.data.keys().hasOnly(['answers', 'submittedAt']);
+        allow read, update, delete: if isOwner(uid);
+      }
+    }
+  }
+}
