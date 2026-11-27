@@ -7,7 +7,7 @@ service cloud.firestore {
       allow get: if isOwner(uid) || resource.data.isPublic == true;
       allow list, create, update, delete: if isOwner(uid);
       match /responses/{responseId} {
-        allow create: if signedIn()
+        allow create: if (request.auth == null || isOwner(uid))
           && get(/databases/$(database)/documents/users/$(uid)/workspace/forms/$(formId)).data.isPublic == true
           && request.resource.data.keys().hasOnly(['answers', 'submittedAt']);
         allow read, update, delete: if isOwner(uid);
