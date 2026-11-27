@@ -163,28 +163,6 @@
         @keyframes dsRise { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
         @keyframes dsGlow { 0%,100% { box-shadow:0 12px 35px rgba(118,103,232,.13); } 50% { box-shadow:0 16px 45px rgba(118,103,232,.22); } }
         .ds-animate-in { animation:dsRise .32s cubic-bezier(.2,.8,.2,1) both; }
-        #chatWorkspace { background:radial-gradient(ellipse at 10% 0%,rgba(207,196,255,.28),transparent 36%),#f5f7fc; }
-        .ds-chat-card { background:rgba(255,255,255,.88); border:1px solid rgba(203,213,225,.7); box-shadow:0 18px 60px rgba(30,41,59,.08); backdrop-filter:blur(18px); }
-        .ds-chat-bubble { animation:dsRise .2s ease-out both; }
-        .ds-chat-bubble.mine { background:linear-gradient(135deg,#6556d9,#8879ee); color:#fff; border-radius:18px 18px 5px 18px; }
-        .ds-chat-bubble.theirs { background:#fff; color:#243047; border:1px solid #e8ebf3; border-radius:18px 18px 18px 5px; }
-        .ds-chat-list-button.active { background:linear-gradient(120deg,rgba(118,103,232,.13),rgba(191,219,254,.2)); border-color:rgba(118,103,232,.28); }
-        /* Extra polished chat motion */
-        @keyframes dsChatOpen { from { opacity:0; transform:translateY(18px) scale(.985); filter:blur(5px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
-        @keyframes dsChatMessage { from { opacity:0; transform:translateY(10px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
-        @keyframes dsChatShimmer { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
-        #chatWorkspace:not(.hidden) .ds-chat-card { animation:dsChatOpen .42s cubic-bezier(.2,.8,.2,1) both; }
-        #chatWorkspace header .w-11 { position:relative; overflow:hidden; }
-        #chatWorkspace header .w-11::after { content:""; position:absolute; inset:-60%; background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%); transform:translateX(-70%) rotate(18deg); animation:dsChatShimmer 4.5s ease-in-out infinite; }
-        .ds-chat-list-button { transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s ease,border-color .22s ease,box-shadow .22s ease; }
-        .ds-chat-list-button:hover { transform:translateX(3px); box-shadow:0 8px 22px rgba(74,62,150,.08); }
-        .ds-chat-bubble { animation:dsChatMessage .24s cubic-bezier(.2,.8,.2,1) both; }
-        #chatMessages > article:nth-child(2) { animation-delay:25ms; }
-        #chatMessages > article:nth-child(3) { animation-delay:50ms; }
-        #chatMessages > article:nth-child(4) { animation-delay:75ms; }
-        #chatSendBtn { position:relative; overflow:hidden; }
-        #chatSendBtn:hover { box-shadow:0 12px 28px rgba(109,82,220,.25); transform:translateY(-1px); }
-        #chatComposer:focus { border-color:#a78bfa; box-shadow:0 0 0 4px rgba(139,92,246,.10); }
         @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
 </style>
 
@@ -4870,6 +4848,7 @@
                     const uid = user.uid;
                     await deleteDoc(doc(firestoreDb, 'users', uid, 'workspace', 'vault'));
                     await deleteDoc(doc(firestoreDb, 'users', uid, 'workspace', 'profile'));
+                    await deleteDoc(doc(firestoreDb, 'users', uid, 'workspace', 'storageUsage'));
                     await deleteUser(user);
                     const accountId = normalizeAccountId(currentUser.email);
                     AccountRegistry.save(AccountRegistry.getAll().filter(a => a.accountId !== accountId));
