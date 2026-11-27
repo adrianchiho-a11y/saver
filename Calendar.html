@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f7fb"><link rel="manifest" href="./calendar-manifest.json">
-<title>Calendar — Saver</title>
+<title>Calendar Saver — Saver</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#182338;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:18px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #e2e8f0}
@@ -22,9 +22,9 @@ label{display:block;font-size:12px;font-weight:800;color:#43536b;margin:12px 0 6
 @media(max-width:650px){.grid{grid-template-columns:1fr}main{margin-top:20px}.panel{padding:16px}h1{font-size:29px}}
 </style></head>
 <body>
-<header><div class="brand">☁ Saver <span style="color:#416de2">Calendar</span></div><div class="actions"><a href="./index.html">Saver</a><a href="./Doc.html">Doc Saver</a><a href="./Account.html">Account</a></div></header>
+<header><div class="brand">☁ Saver <span style="color:#416de2">Calendar Saver</span></div><div class="actions"><a href="./index.html">Saver</a><a href="./Doc.html">Doc Saver</a><a href="./Account.html">Account</a></div></header>
 <main>
-<div style="display:flex;justify-content:space-between;gap:15px;align-items:flex-end;flex-wrap:wrap"><div><h1>Your Calendar</h1><p class="muted">Cloud-synced events and reminders across your Saver devices.</p></div><div class="actions"><button class="secondary" id="enableNotifications">Enable notifications</button><button class="secondary" id="installApp" hidden>Install Calendar</button></div></div>
+<div style="display:flex;justify-content:space-between;gap:15px;align-items:flex-end;flex-wrap:wrap"><div><h1>Calendar Saver</h1><p class="muted">Cloud-synced events and reminders across your Saver devices.</p></div><div class="actions"><button class="secondary" id="installApp" hidden>Install Calendar Saver</button></div></div>
 <div id="notice" role="status" aria-live="polite"></div>
 <section class="panel" id="signedOut" hidden><h2>Sign in required</h2><p class="muted">Sign in to Saver first. Calendar uses your existing Saver account.</p><a href="./index.html">Go to Saver sign in →</a></section>
 <div id="app" hidden>
@@ -35,7 +35,7 @@ label{display:block;font-size:12px;font-weight:800;color:#43536b;margin:12px 0 6
 <label for="eventDescription">Notes (optional)</label><textarea id="eventDescription" rows="2" maxlength="1000" placeholder="Add details…"></textarea>
 <div class="actions" style="margin-top:14px"><button id="saveEvent" type="submit">Save event</button><button class="secondary" id="cancelEdit" type="button" hidden>Cancel</button></div></form></section>
 <section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Upcoming events</h2><p class="muted" style="margin:0">Changes sync to your account in the cloud.</p></div><span class="pill" id="syncStatus">Connecting…</span></div><div id="eventsList" class="muted" style="margin-top:12px">Loading your events…</div></section>
-<section class="panel"><h2>Notifications</h2><p class="muted" id="notificationInfo">Allow notifications to receive reminders while Calendar is open. Install Calendar for an app-like experience.</p><p class="muted">Important: browser reminders can appear while this page is open. Reminders while the app is fully closed require a push-notification server; GitHub Pages alone cannot send scheduled push notifications.</p></section>
+<section class="panel"><h2>In-app reminders</h2><p class="muted">Reminders appear inside Calendar Saver, Doc Saver, and Saver when those pages are open. Browser notifications are turned off.</p></section>
 </div></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -44,12 +44,13 @@ import{getFirestore,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot,query,o
 const cfg={apiKey:"AIzaSyBLN7sAQbU1UBkNTT45NIvWBM_4dsRF4ek",authDomain:"doc-saver-515422.firebaseapp.com",databaseURL:"https://doc-saver-515422-default-rtdb.firebaseio.com",projectId:"doc-saver-515422",storageBucket:"doc-saver-515422.firebasestorage.app",messagingSenderId:"53833633974",appId:"1:53833633974:web:e2d92fbbb819c71947d617",measurementId:"G-KRJ6GN67YP"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let events=[],unsubscribe=null,editingId=null,deferredInstall=null,reminderTimer=null;
-const deviceKey="saver_calendar_notified_v1";
+const deviceKey="saver_inapp_reminders_v1";
 function say(t,bad=false){const n=$("notice");n.style.display="block";n.textContent=t;n.style.background=bad?"#fff0f0":"#eaf7f1";n.style.color=bad?"#a52b2b":"#17634d";}
 function fmt(ms){return new Date(ms).toLocaleString([], {dateStyle:"medium",timeStyle:"short"});}
 function notified(){try{return JSON.parse(localStorage.getItem(deviceKey)||"{}")}catch{return{}}}
 function markNotified(id){const x=notified();x[id]=Date.now();try{localStorage.setItem(deviceKey,JSON.stringify(x))}catch{}}
-function checkReminders(){if(!("Notification"in window)||Notification.permission!=="granted")return;const now=Date.now(),seen=notified();for(const e of events){if(!e.remindAt||e.remindAt<1||e.remindAt>now||seen[e.id]||e.startAt<now-3600000)continue;try{new Notification(e.title,{body:"Reminder: "+fmt(e.startAt)+(e.description?" · "+e.description:""),icon:"./calendar-icon.svg",tag:"saver-calendar-"+e.id});markNotified(e.id)}catch{}}}
+function checkReminders(){const now=Date.now(),seen=notified();for(const e of events){if(!e.remindAt||e.remindAt<1||e.remindAt>now||seen[e.id]||e.startAt<now-3600000)continue;markNotified(e.id);showInAppReminder(e);}}
+function showInAppReminder(e){let host=$("reminderHost");if(!host){host=document.createElement("div");host.id="reminderHost";host.style.cssText="position:fixed;right:20px;bottom:20px;z-index:9999;display:grid;gap:8px;max-width:calc(100vw - 40px)";document.body.appendChild(host);}const n=document.createElement("div");n.style.cssText="background:white;border:1px solid #d8e1ef;border-radius:14px;padding:14px 16px;box-shadow:0 12px 35px #1e293b22;color:#172338";n.innerHTML='<b style="color:#416de2;font-size:11px;text-transform:uppercase">Calendar Saver reminder</b><div style="font-weight:800;margin-top:4px"></div><div style="font-size:12px;color:#64748b"></div>';n.querySelector("div:nth-child(2)").textContent=e.title;n.querySelector("div:nth-child(3)").textContent=fmt(e.startAt);host.appendChild(n);setTimeout(()=>n.remove(),12000);}
 function render(){const host=$("eventsList"),up=events.filter(e=>e.startAt>=Date.now()-3600000).sort((a,b)=>a.startAt-b.startAt);if(!up.length){host.innerHTML='<p class="muted">No upcoming events yet. Create your first event above.</p>';return;}host.innerHTML=up.map(e=>'<article class="event"><div style="min-width:0"><div class="event-title">'+escapeHtml(e.title)+'</div><div class="event-date">'+fmt(e.startAt)+' · '+(e.remindAt<0?'No reminder':e.remindAt===0?'At event time':'Reminder '+fmt(e.remindAt))+'</div>'+(e.description?'<p class="muted">'+escapeHtml(e.description)+'</p>':'')+'</div><div class="actions"><button class="secondary" data-edit="'+e.id+'">Edit</button><button class="danger" data-delete="'+e.id+'">Delete</button></div></article>').join("");host.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEvent(b.dataset.edit));host.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeEvent(b.dataset.delete));}
 async function reportCalendarUsage(uid){try{const snap=await getDocs(collection(db,"users",uid,"workspace","calendarEvents"));let bytes=0;snap.forEach(x=>{bytes+=new TextEncoder().encode(JSON.stringify(x.data())).length;});const ref=doc(db,"users",uid,"workspace","storageUsage");await runTransaction(db,async tx=>{const current=await tx.get(ref),data=current.exists()?current.data():{};tx.set(ref,{...data,services:{...(data.services||{}),calendar:{label:"Calendar",bytes,eventCount:snap.size}},updatedAt:serverTimestamp()});});}catch(e){console.warn("Calendar storage usage update failed",e);}}
 function escapeHtml(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
