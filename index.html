@@ -44,6 +44,7 @@ footer{text-align:center;color:#71819a;font-size:11px;padding:20px}
 .search-error{color:#ffb8b8;padding:20px 0}
 @media(max-width:560px){.searchbox{flex-direction:column}.searchbox button{width:100%}.browser{margin-top:36px}}
 
+#storageDashboard .card{padding:25px}.storage-row{margin:14px 0}.storage-row-top{display:flex;justify-content:space-between;gap:10px;color:#dce6f5;font-size:13px;margin-bottom:7px}.storage-track{height:7px;border-radius:20px;background:#26364d;overflow:hidden}.storage-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#638cff,#54d6cf)}
 </style>
 </head>
 <body>
@@ -64,126 +65,34 @@ footer{text-align:center;color:#71819a;font-size:11px;padding:20px}
 </section>
 <section class="results" id="results" aria-live="polite"></section>
 
-<main>
-<section class="intro">
- <div class="eyebrow"><span class="dot"></span> One account. Your workspace.</div>
- <h1>Your work,<br><span class="gradient">all in one place.</span></h1>
- <p class="lead">Sign in to your Saver account to continue to your documents, spreadsheets, presentations, notes, and more. Your account works across your devices.</p>
- <div class="features"><span class="chip">☁ Cloud workspace</span><span class="chip">▤ Docs & Sheets</span><span class="chip">↗ Across devices</span></div>
-</section>
-<section class="card" aria-label="Sign in">
- <h2>Welcome to Saver</h2>
- <p class="sub">Sign in with your existing Doc Saver account.</p>
- <form id="loginForm">
-  <label for="email">Email address</label>
-  <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required maxlength="254">
-  <label for="password">Password</label>
-  <input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
-  <button class="primary" id="emailButton" type="submit">Sign in to Saver</button>
- </form>
- <div class="divider">OR</div>
- <button class="google" id="googleButton" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#1976D2" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg>Continue with Google</button>
- <p id="status" role="status" aria-live="polite"></p>
- <p class="note">Your existing Doc Saver login is now your Saver account. This page does not create a separate account. Need the workspace? Use <a href="./Doc.html">Open Doc Saver</a>.</p>
-</section>
-</main>
+<main style="display:block;width:min(1100px,calc(100% - 40px));margin:54px auto 60px">
+<section class="card" id="loginCard" style="max-width:470px;margin:0 auto"><h2>Welcome to Saver</h2><p class="sub">Sign in to view your shared account storage.</p><form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required><button class="primary" id="emailButton" type="submit">Sign in to Saver</button></form><div class="divider">OR</div><button class="google" id="googleButton" type="button">Continue with Google</button><p id="status" role="status" aria-live="polite"></p><p class="note">Use your existing Doc Saver / Saver account. Your services share one account.</p></section>
+<section id="storageDashboard" style="display:none"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px"><div><div class="eyebrow"><span class="dot"></span> YOUR SAVER ACCOUNT</div><h1 style="font-size:clamp(34px,5vw,52px);letter-spacing:-2px;margin:12px 0 5px">Storage overview</h1><p id="accountEmail" style="color:#aab9ce;margin:0"></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="toplink" href="./Doc.html">Open Doc Saver ↗</a><button id="refreshStorage" class="toplink" style="background:transparent;color:#eaf0ff;width:auto">↻ Refresh</button><button id="signOutButton" class="toplink" style="background:transparent;color:#eaf0ff;width:auto">Sign out</button></div></div>
+<div class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:18px;align-items:flex-end;flex-wrap:wrap"><div><p class="sub" style="margin-bottom:8px">TOTAL STORAGE USED</p><div style="font-size:clamp(32px,5vw,48px);font-weight:850;letter-spacing:-2px" id="totalUsed">Calculating…</div><p id="quotaText" style="color:#9aabc2;font-size:13px;margin:7px 0 0">Shared account storage</p></div><div style="text-align:right"><div id="percentUsed" style="font-size:28px;font-weight:800">—</div><p style="color:#9aabc2;font-size:12px;margin:3px 0">used</p></div></div><div style="height:12px;background:#26364d;border-radius:20px;overflow:hidden;margin-top:22px"><div id="totalBar" style="height:100%;width:0;background:linear-gradient(90deg,#638cff,#54d6cf);border-radius:20px;transition:width .4s"></div></div><div style="display:flex;justify-content:space-between;gap:10px;color:#9aabc2;font-size:12px;margin-top:10px"><span id="remainingText">Remaining: —</span><span id="quotaLimitText">Limit: 8 MB</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px"><div class="card"><h2 style="font-size:18px;margin-bottom:5px">Service breakdown</h2><p class="sub">Storage used by each Saver service</p><div id="serviceRows"><p style="color:#9aabc2;font-size:13px">Loading storage details…</p></div></div><div class="card"><h2 style="font-size:18px;margin-bottom:5px">Doc Saver details</h2><p class="sub">Your documents and workspace data</p><div id="docBreakdown"><p style="color:#9aabc2;font-size:13px">Waiting for usage data…</p></div></div></div><p id="storageStatus" style="color:#8fa1b9;font-size:12px;margin:18px 2px 0">Storage figures are estimates based on saved service data.</p></section></main>
 <footer>© 2026 Saver · Secure sign-in powered by Firebase</footer>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-const firebaseConfig = {
- apiKey:"AIzaSyBLN7sAQbU1UBkNTT45NIvWBM_4dsRF4ek",
- authDomain:"doc-saver-515422.firebaseapp.com",
- databaseURL:"https://doc-saver-515422-default-rtdb.firebaseio.com",
- projectId:"doc-saver-515422",
- storageBucket:"doc-saver-515422.firebasestorage.app",
- messagingSenderId:"53833633974",
- appId:"1:53833633974:web:e2d92fbbb819c71947d617",
- measurementId:"G-KRJ6GN67YP"
-};
-const app=initializeApp(firebaseConfig);
-
-const searchForm=document.getElementById("searchForm");
-const searchInput=document.getElementById("searchInput");
-const searchButton=document.getElementById("searchButton");
-const resultsBox=document.getElementById("results");
-function safeText(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function flattenTopics(items,out=[]){for(const item of items||[]){if(item.Topics)flattenTopics(item.Topics,out);else if(item.FirstURL&&item.Text)out.push({url:item.FirstURL,title:item.Text.split(" - ")[0],description:item.Text});}return out;}
-searchForm.addEventListener("submit",async event=>{
- event.preventDefault();
- const query=searchInput.value.trim();if(!query)return;
- resultsBox.style.display="block";
- resultsBox.innerHTML='<div class="results-head">Searching the web…</div>';
- searchButton.disabled=true;searchButton.textContent="Searching…";
- try{
-  const endpoint="https://api.duckduckgo.com/?q="+encodeURIComponent(query)+"&format=json&no_html=1&skip_disambig=1";
-  const response=await fetch(endpoint,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Search service returned "+response.status);
-  const data=await response.json();
-  const items=flattenTopics(data.RelatedTopics||[]);
-  if(data.AbstractURL&&data.AbstractText)items.unshift({url:data.AbstractURL,title:data.Heading||query,description:data.AbstractText});
-  if(data.Results)for(const item of data.Results){if(item.FirstURL&&item.Text)items.unshift({url:item.FirstURL,title:item.Text,description:item.Text});}
-  const unique=items.filter((item,index,array)=>array.findIndex(other=>other.url===item.url)===index).slice(0,12);
-  resultsBox.innerHTML='<div class="results-head"><span>Results for <strong>'+safeText(query)+'</strong></span><span>Powered by DuckDuckGo</span></div>'+
-   (unique.length?unique.map(item=>{let host="";try{host=new URL(item.url).hostname;}catch{}return '<article class="result"><a href="'+safeText(item.url)+'" target="_blank" rel="noopener noreferrer">'+safeText(item.title)+'</a><div class="url">'+safeText(host)+'</div><p>'+safeText(item.description)+'</p></article>';}).join(""):'<div class="search-error">No instant-answer results were found for that search. Try a different phrase.</div>');
-  resultsBox.scrollIntoView({behavior:"smooth",block:"start"});
- }catch(error){
-  resultsBox.innerHTML='<div class="search-error">Saver could not load search results right now. Please try again in a moment.</div>';
- }finally{searchButton.disabled=false;searchButton.textContent="Search";}
-});
-
-const auth=getAuth(app);
-const google=new GoogleAuthProvider();
-google.setCustomParameters({prompt:"select_account"});
-const status=document.getElementById("status");
-const emailButton=document.getElementById("emailButton");
-const googleButton=document.getElementById("googleButton");
-function showError(error){
- const messages={
-  "auth/invalid-credential":"Incorrect email or password. If you used Google to create your account, choose Continue with Google.",
-  "auth/user-not-found":"No Saver account was found with that email.",
-  "auth/wrong-password":"Incorrect password.",
-  "auth/too-many-requests":"Too many attempts. Please wait a little and try again.",
-  "auth/unauthorized-domain":"This website is not authorized in Firebase Authentication. Add adrianchiho-a11y.github.io under Authentication → Settings → Authorized domains.",
-  "auth/popup-closed-by-user":"Google sign-in was cancelled."
- };
- status.className="";
- status.textContent=messages[error.code]||("Sign-in failed: "+(error.message||error.code||"Please try again."));
-}
-function setBusy(busy){emailButton.disabled=busy;googleButton.disabled=busy;emailButton.textContent=busy?"Signing in…":"Sign in to Saver";}
-function goToWorkspace(user,provider){
- const email=(user.email||"").trim().toLowerCase();
- if(!email){status.textContent="Your sign-in did not provide an email address.";return;}
- const normalize=email.replace(/[^a-z0-9@._-]/g,"_");
- const profile={accountId:normalize,name:(user.displayName||email.split("@")[0]).trim(),email,provider,firebaseUid:user.uid,picture:user.photoURL||"",lastLogin:new Date().toISOString()};
- try{
-  const key="docsaver_real_accounts_v2";
-  let accounts=[];try{accounts=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(accounts))accounts=[];}catch{}
-  accounts=[profile,...accounts.filter(a=>a.accountId!==normalize)];
-  localStorage.setItem(key,JSON.stringify(accounts));
-  localStorage.setItem("docsaver_active_session_v2",JSON.stringify(profile));
- }catch(e){console.warn("Could not save local session cache",e);}
- status.className="ok";status.textContent="Signed in. Opening your workspace…";
- window.location.href="./Doc.html";
-}
-document.getElementById("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();status.textContent="";setBusy(true);
- try{const cred=await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);goToWorkspace(cred.user,"Saver account");}
- catch(error){showError(error);}finally{setBusy(false);}
-});
-googleButton.addEventListener("click",async()=>{
- status.textContent="";setBusy(true);
- try{const result=await signInWithPopup(auth,google);goToWorkspace(result.user,"Google");}
- catch(error){showError(error);}finally{setBusy(false);}
-});
-// A returning Firebase session can continue without entering credentials again.
-onAuthStateChanged(auth,user=>{
- if(user && new URLSearchParams(location.search).get("signin")!=="1"){
-  const p={accountId:(user.email||"").toLowerCase().replace(/[^a-z0-9@._-]/g,"_"),name:user.displayName||((user.email||"").split("@")[0]),email:user.email||"",provider:user.providerData?.[0]?.providerId==="google.com"?"Google":"Saver account",firebaseUid:user.uid,picture:user.photoURL||"",lastLogin:new Date().toISOString()};
-  try{localStorage.setItem("docsaver_active_session_v2",JSON.stringify(p));}catch{}
-  // Don't auto-redirect on initial page load; let the user choose when to open the workspace.
- }
-});
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyBLN7sAQbU1UBkNTT45NIvWBM_4dsRF4ek",authDomain:"doc-saver-515422.firebaseapp.com",databaseURL:"https://doc-saver-515422-default-rtdb.firebaseio.com",projectId:"doc-saver-515422",storageBucket:"doc-saver-515422.firebasestorage.app",messagingSenderId:"53833633974",appId:"1:53833633974:web:e2d92fbbb819c71947d617",measurementId:"G-KRJ6GN67YP"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),google=new GoogleAuthProvider();google.setCustomParameters({prompt:"select_account"});
+const $=id=>document.getElementById(id),LIMIT=8*1024*1024;
+function fmt(n){return !n?"0 B":n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function error(e){const m={"auth/invalid-credential":"Incorrect email or password. If you used Google, choose Continue with Google.","auth/too-many-requests":"Too many attempts. Please wait and try again.","auth/unauthorized-domain":"Add adrianchiho-a11y.github.io to Firebase Authentication's authorized domains.","auth/popup-closed-by-user":"Google sign-in was cancelled."};$("status").textContent=m[e.code]||("Sign-in failed: "+(e.message||e.code));}
+function profile(u){const email=(u.email||"").toLowerCase(),id=email.replace(/[^a-z0-9@._-]/g,"_"),p={accountId:id,name:u.displayName||email.split("@")[0],email,provider:u.providerData?.[0]?.providerId==="google.com"?"Google":"Saver account",firebaseUid:u.uid,picture:u.photoURL||"",lastLogin:new Date().toISOString()};try{localStorage.setItem("docsaver_active_session_v2",JSON.stringify(p));let list=JSON.parse(localStorage.getItem("docsaver_real_accounts_v2")||"[]");if(!Array.isArray(list))list=[];localStorage.setItem("docsaver_real_accounts_v2",JSON.stringify([p,...list.filter(x=>x.accountId!==id)]));}catch{}}
+async function load(u){$("accountEmail").textContent=u.email||"Signed in";$("storageStatus").textContent="Loading your account's shared storage…";$("totalUsed").textContent="Loading…";try{const s=await getDoc(doc(db,"users",u.uid,"workspace","storageUsage")),d=s.exists()?s.data():{},services=d.services||{};const rows=Object.entries(services).filter(([k,v])=>!/(sound\s*save|soundsave|sound_save)/i.test(k)&&v&&Number.isFinite(Number(v.bytes))).map(([key,v])=>({key,label:v.label||({docSaver:"Doc Saver"}[key])||key.replace(/([A-Z])/g," $1").replace(/^./x=>x.toUpperCase()),bytes:Math.max(0,Number(v.bytes)||0),breakdown:v.breakdown||{}}));const total=rows.reduce((a,x)=>a+x.bytes,0),pct=Math.min(100,total/LIMIT*100);$("totalUsed").textContent=fmt(total);$("percentUsed").textContent=pct.toFixed(1)+"%";$("quotaText").textContent="Combined usage across Saver services";$("remainingText").textContent="Remaining: "+fmt(Math.max(0,LIMIT-total));$("quotaLimitText").textContent="Limit: "+fmt(LIMIT);$("totalBar").style.width=pct+"%";
+$("serviceRows").innerHTML=rows.length?rows.map(x=>'<div class="storage-row"><div class="storage-row-top"><b>'+esc(x.label)+'</b><span>'+fmt(x.bytes)+'</span></div><div class="storage-track"><div class="storage-fill" style="width:'+Math.min(100,total?x.bytes/total*100:0)+'%"></div></div></div>').join(""):'<p style="color:#9aabc2;font-size:13px">No usage reported yet. Open Doc Saver and save your workspace to publish its usage here.</p>';
+const dr=rows.find(x=>x.key==="docSaver"||/doc saver/i.test(x.label)),parts=dr?Object.entries(dr.breakdown).filter(([k,v])=>Number(v)>0):[];$("docBreakdown").innerHTML=dr?(parts.length?parts.map(([k,v])=>'<div class="storage-row"><div class="storage-row-top"><b>'+esc(({doc:"Docs",sheet:"Sheets",slide:"Slides",keep:"Keep"}[k]||k))+'</b><span>'+fmt(Number(v))+'</span></div><div class="storage-track"><div class="storage-fill" style="width:'+Math.min(100,dr.bytes?Number(v)/dr.bytes*100:0)+'%"></div></div></div>').join(""):'<p style="color:#9aabc2;font-size:13px">Doc Saver: '+fmt(dr.bytes)+'. Detailed categories will appear after the next save.</p>'):'<p style="color:#9aabc2;font-size:13px">No Doc Saver usage data yet.</p>';
+$("storageStatus").textContent="Usage is estimated from saved content. Sound Save is excluded. "+(d.updatedAt?.toDate?"Last updated: "+d.updatedAt.toDate().toLocaleString():"");}catch(e){console.error(e);$("storageStatus").textContent="Could not read storage details. Check Firestore permissions.";}}
+function show(u){profile(u);$("loginCard").style.display="none";$("storageDashboard").style.display="block";load(u);}
+function busy(v){$("emailButton").disabled=v;$("googleButton").disabled=v;$("emailButton").textContent=v?"Signing in…":"Sign in to Saver";}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();busy(true);try{const c=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);show(c.user);}catch(e){error(e);}finally{busy(false);}});
+$("googleButton").addEventListener("click",async()=>{busy(true);try{const c=await signInWithPopup(auth,google);show(c.user);}catch(e){error(e);}finally{busy(false);}});
+$("refreshStorage").addEventListener("click",()=>auth.currentUser&&load(auth.currentUser));
+$("signOutButton").addEventListener("click",async()=>{await signOut(auth);$("password").value="";$("storageDashboard").style.display="none";$("loginCard").style.display="block";$("status").textContent="Signed out.";});
+onAuthStateChanged(auth,u=>{if(u)show(u);else{$("storageDashboard").style.display="none";$("loginCard").style.display="block";}});
 </script>
 </body>
 </html>
