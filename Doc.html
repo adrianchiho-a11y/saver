@@ -2298,6 +2298,19 @@
                 const cloudSynced = cloudUid ? await syncAccountToCloudServer(cloudUid, encrypted) : false;
                 if (cloudSynced) {
                     try { await markOfflineVaultSynced(accountId); } catch (e) { /* keep local copy */ }
+                    // Publish Doc Saver usage to the shared Saver account storage meter.
+                    try {
+                        const breakdown = getStorageBreakdown();
+                        await setDoc(doc(firestoreDb, 'users', cloudUid, 'workspace', 'storageUsage'), {
+                            services: { docSaver: {
+                                label: 'Doc Saver',
+                                bytes: logicalBytes,
+                                breakdown: { doc: breakdown.categories.doc, sheet: breakdown.categories.sheet, slide: breakdown.categories.slide, keep: breakdown.categories.keep },
+                                updatedAt: serverTimestamp()
+                            }},
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+                    } catch (storageError) { console.warn('Could not publish shared Saver storage usage:', storageError); }
                 }
                 if (syncBadge) {
                     syncBadge.textContent = cloudSynced ? 'Cloud Synced' : 'Saved on this device • Sync pending';
