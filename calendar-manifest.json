@@ -1,0 +1,10 @@
+{
+  "name":"Saver Calendar",
+  "short_name":"Calendar",
+  "start_url":"./Calendar.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#f4f7fc",
+  "theme_color":"#f5f7fb",
+  "icons":[{"src":"./calendar-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
