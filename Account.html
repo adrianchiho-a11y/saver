@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7fb"><title>Account Settings — Saver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#172338;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:28px 16px}
+main{max-width:720px;margin:24px auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+a{color:#365fc4;text-decoration:none;font-weight:700}.panel{background:#fff;border:1px solid #dfe6f1;border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 12px 36px #263b5b0b}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-1px}h2{font-size:17px;margin:0 0 8px}.muted{color:#64748b;font-size:13px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:700;color:#40516a;margin:12px 0 6px}
+input{width:100%;padding:12px;border:1px solid #d6dfed;border-radius:11px;background:#f8faff;color:#172338;font-size:14px}
+button{border:0;border-radius:11px;padding:11px 15px;background:#426ee8;color:#fff;font-weight:800;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf3ff;color:#244b9a}.danger{background:#b83232}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:180px}
+.avatar{width:76px;height:76px;border-radius:50%;background:#426ee8;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}#message{display:none;padding:12px;border-radius:12px;font-size:13px;margin-top:14px}
+@media(max-width:520px){.panel{padding:17px}.top{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<div class="top"><a href="./index.html">← Back to Saver</a><a href="./Doc.html">Open Doc Saver ↗</a></div>
+<h1>Account Settings</h1><p class="muted">Your Saver and Doc Saver apps use the same account. Changes here apply to both.</p>
+<section class="panel" id="signedOut" style="display:none"><h2>Sign in required</h2><p class="muted">Sign in to your Saver account first, then reopen Account Settings.</p><a href="./index.html">Go to Saver sign in</a></section>
+<div id="settings" style="display:none">
+<section class="panel"><div class="row"><div class="avatar" id="avatar">U</div><div><h2 id="displayName">Your profile</h2><p class="muted" id="currentEmail"></p><label for="photo">Change profile picture</label><input id="photo" type="file" accept="image/*"></div></div>
+<label for="name">Username / display name</label><div class="row"><input id="name" maxlength="80" placeholder="Your display name"><button id="saveName">Save name</button></div></section>
+<section class="panel"><h2>Change email</h2><p class="muted">For security, Firebase may ask you to sign in again. A verification email will be sent after the address changes.</p>
+<label for="newEmail">New email address</label><input id="newEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="emailPassword">Current password (email/password accounts)</label><input id="emailPassword" type="password" autocomplete="current-password" placeholder="Leave blank for Google accounts">
+<button id="saveEmail">Update email</button></section>
+<section class="panel"><h2>Change password</h2><p class="muted" id="passwordHelp">Use your current password to confirm this change. Google-only accounts manage their password through Google.</p>
+<label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password">
+<label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+<button id="savePassword">Update password</button></section>
+<section class="panel"><h2>Delete account</h2><p class="muted">This permanently deletes your Firebase sign-in and the main Doc Saver workspace records for this account. This cannot be undone.</p>
+<label for="deletePassword">Current password (email/password accounts)</label><input id="deletePassword" type="password" autocomplete="current-password" placeholder="Leave blank for Google accounts">
+<button class="danger" id="deleteAccount">Permanently delete account</button></section>
+</div><p id="message" role="status" aria-live="polite"></p>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,updateProfile,updateEmail,updatePassword,deleteUser,EmailAuthProvider,reauthenticateWithCredential,GoogleAuthProvider,reauthenticateWithPopup,signOut,sendEmailVerification}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const config={apiKey:"AIzaSyBLN7sAQbU1UBkNTT45NIvWBM_4dsRF4ek",authDomain:"doc-saver-515422.firebaseapp.com",databaseURL:"https://doc-saver-515422-default-rtdb.firebaseio.com",projectId:"doc-saver-515422",storageBucket:"doc-saver-515422.firebasestorage.app",messagingSenderId:"53833633974",appId:"1:53833633974:web:e2d92fbbb819c71947d617",measurementId:"G-KRJ6GN67YP"};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),google=new GoogleAuthProvider();
+function message(t,bad=false){const e=$("message");e.style.display="block";e.style.background=bad?"#fff0f0":"#e9f8f2";e.style.color=bad?"#a12626":"#126b55";e.textContent=t;}
+function setAvatar(url,name){$("avatar").innerHTML="";if(url){const im=document.createElement("img");im.src=url;im.alt="Profile picture";$("avatar").append(im)}else $("avatar").textContent=(name||"U").charAt(0).toUpperCase();}
+function isPasswordUser(u){return(u.providerData||[]).some(p=>p.providerId==="password");}
+async function reauth(password){const u=auth.currentUser;if(!u)throw new Error("Please sign in again.");if(isPasswordUser(u)){if(!password)throw new Error("Enter your current password.");await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,password));}else{await reauthenticateWithPopup(u,google);}}
+async function saveProfile(patch){const u=auth.currentUser;await setDoc(doc(db,"users",u.uid,"workspace","profile"),{...patch,updatedAt:serverTimestamp()},{merge:true});}
+onAuthStateChanged(auth,async u=>{if(!u){$("signedOut").style.display="block";$("settings").style.display="none";return;} $("signedOut").style.display="none";$("settings").style.display="block";const snap=await getDoc(doc(db,"users",u.uid,"workspace","profile")).catch(()=>null);const cloud=snap?.exists()?snap.data():{};const name=cloud.name||u.displayName||u.email?.split("@")[0]||"User",picture=cloud.picture||u.photoURL||"";$("displayName").textContent=name;$("currentEmail").textContent=u.email||"";$("name").value=name;$("newEmail").value=u.email||"";setAvatar(picture,name);$("passwordHelp").textContent=isPasswordUser(u)?"Enter your current password to confirm this change.":"This account uses Google sign-in. Change its password in your Google account settings.";});
+$("saveName").onclick=async()=>{try{const name=$("name").value.trim();if(!name)throw new Error("Enter a display name.");await updateProfile(auth.currentUser,{displayName:name});await saveProfile({name});$("displayName").textContent=name;setAvatar(auth.currentUser.photoURL,name);message("Your username has been updated in Saver and Doc Saver.");}catch(e){message(e.message||e.code,true);}};
+$("photo").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(!f.type.startsWith("image/"))throw new Error("Choose an image file.");if(f.size>10*1024*1024)throw new Error("Choose an image smaller than 10 MB.");const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),scale=Math.max(256/img.width,256/img.height),w=img.width*scale,h=img.height*scale;x.drawImage(img,(256-w)/2,(256-h)/2,w,h);const picture=c.toDataURL("image/jpeg",.72);if(picture.length>700000)throw new Error("Image is too large after resizing. Choose another one.");await updateProfile(auth.currentUser,{photoURL:picture});await saveProfile({picture});setAvatar(picture,auth.currentUser.displayName);message("Your profile picture is saved and shared across both apps.");}catch(e){message(e.message||e.code,true)}finally{e.target.value="";}};
+$("saveEmail").onclick=async()=>{try{const email=$("newEmail").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Enter a valid email address.");if(email===auth.currentUser.email)throw new Error("That is already your email address.");await reauth($("emailPassword").value);await updateEmail(auth.currentUser,email);await saveProfile({email});await sendEmailVerification(auth.currentUser);$("currentEmail").textContent=email;message("Email updated. Check your new inbox to verify the address.");}catch(e){message(e.code==="auth/requires-recent-login"?"Please sign in again, then retry.":(e.message||e.code),true)}};
+$("savePassword").onclick=async()=>{try{if(!isPasswordUser(auth.currentUser))throw new Error("This account uses Google sign-in. Change its password through Google.");const next=$("newPassword").value;if(next.length<6)throw new Error("New password must be at least 6 characters.");await reauth($("currentPassword").value);await updatePassword(auth.currentUser,next);$("currentPassword").value="";$("newPassword").value="";message("Your password has been updated.");}catch(e){message(e.message||e.code,true)}};
+$("deleteAccount").onclick=async()=>{const u=auth.currentUser;if(!u)return; if(!confirm("Permanently delete this account and its Doc Saver workspace records? This cannot be undone."))return;try{await reauth($("deletePassword").value);const uid=u.uid;const workspace=collection(db,"users",uid,"workspace");const snap=await getDocs(workspace);const batch=writeBatch(db);snap.forEach(x=>batch.delete(x.ref));const chunks=await getDocs(collection(db,"users",uid,"workspace","vault","chunks")).catch(()=>null);chunks?.forEach(x=>batch.delete(x.ref));await batch.commit();await deleteUser(u);try{localStorage.removeItem("docsaver_active_session_v2");localStorage.removeItem("docsaver_real_accounts_v2");}catch{}message("Account deleted. Redirecting to Saver…");setTimeout(()=>location.href="./index.html",900);}catch(e){message(e.code==="auth/requires-recent-login"?"Please sign in again, then retry account deletion.":(e.message||e.code),true)}};
+</script></body></html>
