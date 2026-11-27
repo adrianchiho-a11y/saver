@@ -1,1 +1,3 @@
-const CACHE="saver-calendar-v1";self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./Calendar.html","./calendar-manifest.json","./calendar-icon.svg"])));self.skipWaiting();});self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim());});
+// Legacy Calendar Saver service worker cleanup: unregister and remove its old cache.
+self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("saver-calendar")).map(k=>caches.delete(k)));await self.registration.unregister();const clients=await self.clients.matchAll({type:"window"});for(const client of clients)client.navigate(client.url).catch(()=>{});})()));
